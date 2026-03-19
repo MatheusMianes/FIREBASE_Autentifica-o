@@ -1,0 +1,46 @@
+{
+  "placeholderImages": [
+    {
+      "id": "cyberpunk-2077",
+      "description": "A futuristic character in a neon-lit city.",
+      "imageUrl": "/cp2077-custom.jpg",
+      "imageHint": "cyberpunk character"
+    },
+    {
+      "id": "red-dead-redemption-2",
+      "description": "A western outlaw in a dusty landscape.",
+      "imageUrl": "/rdr2-custom.jpg",
+      "imageHint": "western outlaw"
+    },
+    {
+      "id": "the-witcher-3",
+      "description": "A knight in dark armor in a fantasy world.",
+      "imageUrl": "/witcher3-custom.jpg",
+      "imageHint": "monster hunter"
+    },
+    {
+      "id": "super-mario-bros",
+      "description": "A classic retro joystick.",
+      "imageUrl": "/smb-custom.jpg",
+      "imageHint": "retro gaming"
+    },
+    {
+      "id": "the-legend-of-zelda",
+      "description": "A beautiful fantasy landscape.",
+      "imageUrl": "/tlofz-custom.jpg",
+      "imageHint": "fantasy adventure"
+    },
+    {
+      "id": "pac-man",
+      "description": "A collection of classic arcade game machines.",
+      "imageUrl": "/pac_man-custom.jpg",
+      "imageHint": "arcade game"
+    },
+    {
+      "id": "hero-image",
+      "description": "A stunning and immersive video game world.",
+      "imageUrl": "/capa_principal-custom.jpg",
+      "imageHint": "gaming landscape"
+    }
+  ]
+}

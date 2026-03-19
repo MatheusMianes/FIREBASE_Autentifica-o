@@ -1,0 +1,1 @@
+You can place your custom images for the game store in this 'public' directory. Then, reference them by starting the path with a '/' in 'src/lib/placeholder-images.json'. For example: "/my-image.png".

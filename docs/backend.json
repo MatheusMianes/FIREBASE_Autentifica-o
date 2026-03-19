@@ -1,0 +1,74 @@
+{
+  "entities": {
+    "AppUser": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "AppUser",
+      "type": "object",
+      "description": "Represents a user within the SecureFlow Connect application, linked to an external Firebase authentication system. This entity stores application-specific user data that complements the external authentication provider.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the AppUser entity."
+        },
+        "firebaseUid": {
+          "type": "string",
+          "description": "The unique identifier provided by Firebase Authentication for this user. This acts as a foreign key to the external authentication system. (Relationship: FirebaseUser 1:1 AppUser)"
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's primary email address, typically obtained from Firebase Authentication. Used for identification and communication.",
+          "format": "email"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "The user's preferred display name, typically obtained from Firebase Authentication. This field is optional and can be empty if not provided by the authentication provider or user."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when this user's record was first created in the SecureFlow Connect application database.",
+          "format": "date-time"
+        },
+        "lastLoginAt": {
+          "type": "string",
+          "description": "Timestamp indicating the date and time of the user's last successful login to the SecureFlow Connect application.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "firebaseUid",
+        "email",
+        "createdAt",
+        "lastLoginAt"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous",
+      "google.com"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/appUsers/{firebaseUid}",
+        "definition": {
+          "entityName": "AppUser",
+          "schema": {
+            "$ref": "#/backend/entities/AppUser"
+          },
+          "description": "Stores application-specific user profiles. Each document's ID is the `firebaseUid` of the corresponding authenticated user. This structure leverages path-based authorization, making ownership checks direct and efficient (request.auth.uid == firebaseUid in security rules).",
+          "params": [
+            {
+              "name": "firebaseUid",
+              "description": "The unique identifier (UID) provided by Firebase Authentication for the user. This also serves as the document ID for the AppUser profile."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The recommended Firestore structure for the `AppUser` entity is a top-level collection named `/appUsers`. Each document within this collection will use the `firebaseUid` of the authenticated user as its document ID. This design choice directly aligns with the CORE DESIGN PRINCIPLES and DESIGN STRATEGY MANDATES.\n\n**Authorization Independence (CRITICAL):** By setting the document ID to `firebaseUid` (e.g., `/appUsers/{firebaseUid}`), the authorization context is inherently denormalized into the document's path. This completely eliminates the need for `get()` calls in Firestore Security Rules to check ownership. For instance, a rule like `allow read, write: if request.auth.uid == firebaseUid;` becomes atomic, performant, and robust, as the `firebaseUid` wildcard directly corresponds to the authenticated user's ID. This prevents issues with race conditions or complex rule dependencies during atomic operations (transactions/batches).\n\n**Clarity of Intent (Debuggability):** The path `/appUsers/{firebaseUid}` clearly indicates that the document belongs to the Firebase user identified by `{firebaseUid}`. This makes authorization logic intuitive and easy to debug.\n\n**DBAC (No Custom Claims):** User roles (if any were to be added beyond the basic user profile) would be handled in separate dedicated collections (e.g., `/roles_admin/{uid}`) to maintain the Database-Backed Access Control (DBAC) principle, rather than relying on custom claims. For the `AppUser` entity itself, `request.auth.uid` is sufficient for authorization.\n\n**QAPs (Rules are not Filters):** This structure naturally supports Queryable Access Patterns (QAPs). A user can easily retrieve their own `AppUser` document via a direct `get` operation (`/appUsers/request.auth.uid`). List operations for all users would typically be restricted to administrators or specific roles, ensuring security rules are not used as filters to hide data. For standard users, `list` on `/appUsers` would likely be disallowed or severely restricted to prevent accidental data exposure or inefficient queries.\n\n**Invariants:** The `firebaseUid` as the document ID ensures that ownership is clearly defined and immutable within the path. The `createdAt` and `lastLoginAt` fields within the `AppUser` document maintain essential timestamp invariants. No complex denormalization for authorization is needed *within* the `AppUser` document because its identity and ownership are derived from its path."
+  }
+}
